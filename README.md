@@ -145,7 +145,7 @@ tools/generate.mjs       scans files/ -> writes data/filelist.json
 .github/workflows/       rebuilds the index & deploys on every push
 ```
 
-No frameworks, no build step, ~500 lines total. Easy to read, easy to hack on — PRs welcome!
+No frameworks, no build step, ~850 lines total (72 HTML, 341 JS, 304 CSS, 140 generator). Easy to read, easy to hack on — PRs welcome!
 
 ## License
 
