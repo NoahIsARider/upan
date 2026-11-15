@@ -1,13 +1,17 @@
 # uPan
 
-An open-source, self-hostable **file share / cloud drive** powered by **GitHub Pages** — inspired by [ysepan](https://ygopro.ysepan.com/#/), but 100% static, free and forkable.
+**Turn a GitHub repo into your own shareable cloud drive, on your own domain.**
 
-**Fork this repo, enable Pages, drop your files in — done.** Everyone who forks gets their own personal cloud drive.
+uPan is a cloud drive that lives entirely inside a GitHub repository. Drop files into `files/`, push (or just upload them in the browser), and every visitor gets a clean browse-and-download page at your own URL. The file list is rebuilt by GitHub Actions on every push. No server, no database, no subscription, no build step.
+
+**Fork this repo, enable Pages, point your domain at it — done.** Everyone who forks gets their own drive, their own URL and their own files.
 
 ![uPan screenshot](docs/screenshot.png)
 
 ## Features
 
+- **Your own domain** — the whole site is path-relative, so any domain or subdomain works. One setting plus one DNS record, no `CNAME` file to manage
+- **Storage you already have** — no new bucket and no new bill. Files up to 100 MB live in the repo, bigger assets ride along from GitHub Releases, everything in one list
 - Zero backend — pure static site hosted free on GitHub Pages
 - Easy uploads & deletes — copy files into (or out of) a folder and `git push`. The file index is rebuilt automatically by GitHub Actions
 - **Big files welcome** — files over the 100 MB Pages limit can live on GitHub Releases (2 GB each) and still show up in the same list via a simple `_links.json` manifest
@@ -26,10 +30,12 @@ An open-source, self-hostable **file share / cloud drive** powered by **GitHub P
 | Add a file | Drop into `files/` + push (or web upload) | Web UI | Edit JSON by hand |
 | Index maintenance | Automatic on every push | Automatic | **Manual** |
 | Files > 100 MB | Via GitHub Releases manifest | Native | No |
+| Your own domain | Yes, one setting + DNS | Yes | Usually |
+| Where the files live | Your repo + GitHub Releases | Your disks | Repo only |
 | Fork = your own drive | Yes, 3 steps | Self-deploy | Usually yes |
 | Dependencies | None (one Node script) | Database, runtime | Varies |
 
-The niche: **a zero-maintenance, zero-cost personal download page that anyone can fork** — good for game communities, software mirrors, course materials, resource packs.
+The niche: **a real download page on a domain you own, that costs nothing to run.** Game mods and resource packs, course materials, ROM sets, software mirrors, the extras you have to hand to a community and want a clean link for instead of a Google Drive folder nobody can find.
 
 ## Quick start (3 steps)
 
@@ -73,6 +79,27 @@ Edit **`config.json`**:
   ]
 }
 ```
+
+## Your own domain
+
+`https://<you>.github.io/<repo>/` works out of the box, but the whole point is a URL you can say out loud. The front end only uses relative paths, so it does not care what host or subpath it is served from. A custom domain is two things: one setting, one DNS record.
+
+1. In your repo, **Settings > Pages > Custom domain**, enter `pan.example.com` (or `example.com`), click **Save**.
+2. Add the record at your DNS provider.
+
+| You want | Record | Name | Value |
+|---|---|---|---|
+| `pan.example.com` | `CNAME` | `pan` | `<your-username>.github.io` |
+| `example.com` (apex) | `A` and `AAAA` | `@` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`, plus the `2606:50c0:8000::153` to `2606:50c0:8003::153` AAAA set if you want IPv6 |
+| `www.example.com` | `CNAME` | `www` | `<your-username>.github.io` |
+
+3. Wait for DNS (minutes to a day), then tick **Enforce HTTPS** on the same Pages screen.
+
+Three things that save an hour:
+
+- This repo deploys with a GitHub Actions workflow, so **you do not need a `CNAME` file**. If you add one, GitHub ignores it, and the custom domain in repository settings is what counts.
+- Verify the domain in your account settings **before** you point DNS at GitHub. Unverified domains can be claimed by someone else.
+- A custom domain on your user site (`<you>.github.io`) is inherited by all your project sites. Give uPan its own subdomain if you host other Pages sites, or set the domain per repository.
 
 ## Adding / removing files
 
@@ -148,6 +175,10 @@ tools/generate.mjs       scans files/ -> writes data/filelist.json
 ```
 
 No frameworks, no build step, ~850 lines total (72 HTML, 341 JS, 304 CSS, 140 generator). Easy to read, easy to hack on — PRs welcome!
+
+## Credits
+
+The UI takes its cues from [ysepan](https://ygopro.ysepan.com/#/), the static file-list site plenty of game communities already use. This is the same idea rebuilt to be forkable and to run on a domain you own.
 
 ## License
 
