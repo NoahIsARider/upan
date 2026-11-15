@@ -113,6 +113,8 @@ GitHub Pages refuses files over 100 MB, but GitHub **Releases** allow attachment
 
 The entry appears in the same list with an "external link" note and downloads straight from the release. `size` (bytes, optional) and `date` (optional) are used for display and sorting.
 
+This repo ships one working example so you can see the feature rather than trust it. `files/media/_links.json` points at [`v1.0.0`](https://github.com/NoahIsARider/upan/releases/tag/v1.0.0), whose asset is **not** in the repo — open the **Media** folder on the demo site and it downloads from the release page.
+
 The GitHub Action regenerates `data/filelist.json` on every push — **you never edit the index by hand**.
 
 Prefer to preview locally? (Node.js required, no dependencies)
