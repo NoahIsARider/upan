@@ -1,0 +1,29 @@
+{
+  "siteName": "uPan",
+  "tagline": "My File Share",
+  "accentColor": "#1f4a8f",
+  "notice": "Welcome! Please do not re-upload these files elsewhere.\nIf a download fails, try again later or open an issue.",
+  "footerText": "Shared under the MIT License.",
+  "github": {
+    "owner": "NoahIsARider",
+    "repo": "upan",
+    "url": "https://github.com/NoahIsARider/upan"
+  },
+  "categories": [
+    {
+      "id": "software",
+      "name": "Software",
+      "description": "Tools and applications"
+    },
+    {
+      "id": "documents",
+      "name": "Documents",
+      "description": "Manuals, guides and papers"
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "description": "Images, audio and video"
+    }
+  ]
+}

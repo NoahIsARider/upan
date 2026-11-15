@@ -1,0 +1,2 @@
+This is a sample document. Delete me and put your own files here.
+Category id: "documents" (see config.json).

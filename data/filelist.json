@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-11-15T08:31:11.129Z",
+  "categories": [
+    {
+      "id": "software",
+      "name": "Software",
+      "icon": "",
+      "description": "Tools and applications",
+      "files": [
+        {
+          "path": "files/software/README.txt",
+          "relDir": "",
+          "name": "README.txt",
+          "size": 153,
+          "modified": "2026-11-15T07:57:34.714Z"
+        },
+        {
+          "path": "files/software/sample-sub/nested-demo.txt",
+          "relDir": "sample-sub",
+          "name": "nested-demo.txt",
+          "size": 17,
+          "modified": "2026-11-15T08:26:36.020Z"
+        }
+      ]
+    },
+    {
+      "id": "documents",
+      "name": "Documents",
+      "icon": "",
+      "description": "Manuals, guides and papers",
+      "files": [
+        {
+          "path": "files/documents/sample.txt",
+          "relDir": "",
+          "name": "sample.txt",
+          "size": 112,
+          "modified": "2026-11-15T07:57:47.412Z"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "icon": "",
+      "description": "Images, audio and video",
+      "files": [
+        {
+          "path": "files/media/README.txt",
+          "relDir": "",
+          "name": "README.txt",
+          "size": 393,
+          "modified": "2026-11-15T08:30:17.344Z"
+        }
+      ]
+    }
+  ]
+}

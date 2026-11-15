@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>uPan</title>
+  <meta name="description" content="Your own file share, powered by GitHub Pages." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231f4a8f'/%3E%3Ctext x='8' y='12.5' font-family='Tahoma,sans-serif' font-size='11' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3Eu%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <!-- Top banner (site title) -->
+  <div class="site-header">
+    <div class="site-header-inner">
+      <a href="#/" class="site-title">
+        <span>
+          <span class="site-name" id="brandName">uPan</span>
+          <span class="site-tagline" id="brandSub"></span>
+        </span>
+      </a>
+      <div class="site-links" id="headerLinks">
+        <a id="githubLink" href="#" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <span class="crumb" id="crumb">Home</span>
+      <span class="toolbar-spacer"></span>
+      <form class="search-form" id="searchForm" onsubmit="return false;">
+        <input type="text" id="search" placeholder="Search in this folder…" autocomplete="off" />
+        <button type="submit" class="tbtn" id="searchBtn">Search</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app">
+    <!-- Left folder tree -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-title">Folders</div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-box" id="noticeBox" hidden>
+        <div class="sidebar-box-title">Notice</div>
+        <div class="sidebar-box-body" id="noticeBody"></div>
+      </div>
+      <div class="sidebar-box" id="statsBox">
+        <div class="sidebar-box-title">Stats</div>
+        <div class="sidebar-box-body" id="stats"></div>
+      </div>
+    </aside>
+
+    <!-- Mobile top bar -->
+    <header class="mobile-bar">
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">Folders</button>
+      <a href="#/" class="mobile-brand" id="mobileBrand">uPan</a>
+    </header>
+
+    <!-- Main content -->
+    <main class="main">
+      <div id="content" class="content"></div>
+      <div class="statusbar" id="statusbar"></div>
+      <footer class="page-footer" id="pageFooter"></footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
