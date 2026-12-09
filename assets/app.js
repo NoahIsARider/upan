@@ -96,9 +96,135 @@
   }
 
   function getFileUrl(catId, f) {
-    if (f.external) return f.path; // absolute URL (e.g. GitHub Releases)
+    if (f.external) {
+      try {
+        var external = new URL(f.path);
+        if (["http:", "https:"].includes(external.protocol) && !external.username && !external.password) {
+          return external.href;
+        }
+      } catch (_) {}
+      return null;
+    }
+    var parts = String(f.path || "").split("/");
+    if (parts[0] !== "files" || parts.some(function (part) {
+      return !part || part === "." || part === "..";
+    })) return null;
     var base = location.pathname.replace(/\/[^/]*$/, "/");
-    return location.origin + base + f.path;
+    return location.origin + base + parts.map(encodeURIComponent).join("/");
+  }
+
+  var previewController;
+  var previewObjectUrl;
+  var previewLimit = 20 * 1024 * 1024;
+  var pageSize = 100;
+  var page = 0;
+
+  function closePreview() {
+    if (previewController) previewController.abort();
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = null;
+  }
+
+  function exportManifest(cat) {
+    var objectUrl = URL.createObjectURL(new Blob([JSON.stringify(cat, null, 2)], {
+      type: "application/json"
+    }));
+    var link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = cat.id + "-manifest.json";
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1000);
+  }
+
+  function renderMarkdown(text, body) {
+    var code;
+    text.split(/\r?\n/).forEach(function (line) {
+      if (/^`{3}/.test(line)) {
+        if (code) code = null;
+        else {
+          code = document.createElement("pre");
+          body.append(code);
+        }
+        return;
+      }
+      if (code) {
+        code.append(line + "\n");
+        return;
+      }
+      if (!line.trim()) return;
+      var heading = /^(#{1,6})\s+(.+)$/.exec(line);
+      var element = document.createElement(heading ? "h" + heading[1].length : "p");
+      element.textContent = heading ? heading[2] : line;
+      body.append(element);
+    });
+  }
+
+  async function openPreview(file, url) {
+    closePreview();
+    var controller = new AbortController();
+    previewController = controller;
+    var dialog = $("#filePreview"), status = $("#previewStatus"), body = $("#previewBody");
+    $("#previewTitle").textContent = file.name;
+    status.textContent = "Loading…";
+    body.replaceChildren();
+    if (!dialog.open) dialog.showModal();
+    try {
+      if (file.size > previewLimit) throw new Error("Preview limit is 20 MB.");
+      var response = await fetch(url, { signal: controller.signal, redirect: "error" });
+      if (!response.ok) throw new Error("File unavailable (HTTP " + response.status + ").");
+      var reader = response.body.getReader(), chunks = [], bytesRead = 0;
+      while (true) {
+        var item = await reader.read();
+        if (item.done) break;
+        bytesRead += item.value.byteLength;
+        if (bytesRead > previewLimit) {
+          await reader.cancel();
+          throw new Error("Preview limit is 20 MB.");
+        }
+        chunks.push(item.value);
+      }
+      var buffer = await new Blob(chunks).arrayBuffer();
+      if (controller.signal.aborted) return;
+      var verified = false;
+      if (file.sha256 && window.crypto.subtle) {
+        var digest = await window.crypto.subtle.digest("SHA-256", buffer);
+        if (controller.signal.aborted) return;
+        var hash = Array.from(new Uint8Array(digest), function (byte) {
+          return byte.toString(16).padStart(2, "0");
+        }).join("");
+        if (hash !== file.sha256) throw new Error("SHA-256 mismatch. Preview withheld.");
+        verified = true;
+      }
+      status.textContent = verified ? "SHA-256 verified: " + file.sha256
+        : file.sha256 ? "Expected SHA-256: " + file.sha256 : "No indexed SHA-256.";
+      var ext = file.name.toLowerCase().split(".").pop();
+      var images = { png: "png", jpg: "jpeg", jpeg: "jpeg", gif: "gif", webp: "webp", avif: "avif" };
+      if (images[ext] || ext === "pdf") {
+        var media = document.createElement(ext === "pdf" ? "object" : "img");
+        var type = ext === "pdf" ? "application/pdf" : "image/" + images[ext];
+        if (ext === "pdf" && new TextDecoder().decode(buffer.slice(0, 5)) !== "%PDF-") {
+          throw new Error("File does not have a PDF signature.");
+        }
+        previewObjectUrl = URL.createObjectURL(new Blob([buffer], { type: type }));
+        if (ext === "pdf") {
+          media.type = type;
+          media.data = previewObjectUrl;
+          media.textContent = "This browser cannot preview PDFs.";
+        } else {
+          media.src = previewObjectUrl;
+          media.alt = file.name;
+        }
+        body.append(media);
+      } else if (ext === "md" || ext === "markdown") {
+        renderMarkdown(new TextDecoder().decode(buffer), body);
+      } else {
+        var text = document.createElement("pre");
+        text.textContent = new TextDecoder().decode(buffer);
+        body.append(text);
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) status.textContent = error.message;
+    }
   }
 
   function sortFiles(files) {
@@ -230,15 +356,20 @@
 
     var html =
       '<div class="cat-header"><h2>' + esc(cat.name) +
-      '</h2><span class="desc">' + esc(cat.description || "") + "</span></div>";
+      '</h2><span class="desc">' + esc(cat.description || "") +
+      '</span> <button class="btn" data-manifest>Export manifest</button></div>';
 
     if (!files.length) {
       html += '<div class="empty">' + (q ? "No files match your search." :
         "This folder is empty.") + "</div>";
       content.innerHTML = html;
+      content.querySelector("[data-manifest]").onclick = function () { exportManifest(cat); };
       return;
     }
 
+    var pageCount = Math.ceil(files.length / pageSize);
+    page = Math.min(page, pageCount - 1);
+    var visible = files.slice(page * pageSize, (page + 1) * pageSize);
     html += '<table class="file-table"><thead><tr>' +
       '<th class="sortable" data-key="name">Filename' + sortMark("name") + "</th>" +
       '<th class="sortable" data-key="size" style="width:90px">Size' + sortMark("size") + "</th>" +
@@ -246,8 +377,13 @@
       '<th style="width:150px">Actions</th>' +
       "</tr></thead><tbody>";
 
-    files.forEach(function (f) {
+    visible.forEach(function (f, index) {
       var url = getFileUrl(cat.id, f);
+      if (!url) {
+        html += '<tr><td colspan="4">' + esc(f.name) + ' · invalid link</td></tr>';
+        return;
+      }
+      var previewable = !f.external && /\.(txt|md|markdown|pdf|png|jpe?g|gif|webp|avif)$/i.test(f.name);
       html += "<tr><td><div class=\"file-name\"><span>" +
         '<a href="' + esc(url) + '" target="_blank" rel="noopener">' +
         esc(f.name) + "</a>" +
@@ -260,11 +396,29 @@
         '<a class="btn primary" href="' + esc(url) + '" ' +
         (f.external ? 'target="_blank" rel="noopener">Download' : 'download>Download') +
         "</a> " +
+        (previewable ? '<button class="btn" data-preview="' + index + '">Preview</button> ' : '') +
         '<button class="btn" data-copy="' + esc(url) + '">Copy link</button>' +
         "</td></tr>";
     });
 
-    content.innerHTML = html + "</tbody></table>";
+    content.innerHTML = html + "</tbody></table>" + (pageCount > 1
+      ? '<p><button class="btn" data-page="-1"' + (page === 0 ? ' disabled' : '') +
+        '>Previous</button> ' + (page + 1) + ' / ' + pageCount +
+        ' <button class="btn" data-page="1"' + (page + 1 === pageCount ? ' disabled' : '') + '>Next</button></p>'
+      : '');
+    content.querySelector("[data-manifest]").onclick = function () { exportManifest(cat); };
+    content.querySelectorAll("[data-preview]").forEach(function (btn) {
+      btn.onclick = function () {
+        var file = visible[Number(btn.dataset.preview)];
+        openPreview(file, getFileUrl(cat.id, file));
+      };
+    });
+    content.querySelectorAll("[data-page]").forEach(function (btn) {
+      btn.onclick = function () {
+        page += Number(btn.dataset.page);
+        renderCategory(cat);
+      };
+    });
 
     content.querySelectorAll("[data-copy]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -297,6 +451,7 @@
 
   // ---------- boot ----------
   function init() {
+    $("#filePreview").addEventListener("close", closePreview);
     Promise.all([getConfig(), getData()]).then(function (res) {
       state.config = res[0] || {};
       state.data = res[1] || { categories: [] };
@@ -310,11 +465,13 @@
     window.addEventListener("hashchange", function () {
       $("#search").value = "";
       state.query = "";
+      page = 0;
       render();
     });
 
     $("#search").addEventListener("input", function (e) {
       state.query = e.target.value;
+      page = 0;
       if (state.route.view === "category") {
         renderCategory(findCategory(state.route.catId));
       }

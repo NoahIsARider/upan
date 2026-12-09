@@ -302,3 +302,8 @@ a:hover { text-decoration: underline; color: #cc0000; }
   #search { width: 120px; }
   .file-table th:nth-child(3), .file-table td:nth-child(3) { display: none; }
 }
+
+#filePreview { width: min(54rem, 90vw); max-height: 85vh; overflow: auto; }
+#filePreview img { max-width: 100%; max-height: 65vh; }
+#filePreview object { width: 100%; height: 65vh; }
+#filePreview pre { white-space: pre-wrap; overflow-wrap: anywhere; }

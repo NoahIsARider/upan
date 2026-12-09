@@ -183,3 +183,19 @@ The UI takes its cues from [ysepan](https://ygopro.ysepan.com/#/), the static fi
 ## License
 
 [MIT](LICENSE) — fork it, remix it, share it.
+
+### Integrity, previews and folder manifests
+
+`node tools/generate.mjs` adds a SHA-256 digest for every repository file.
+Use `node tools/generate.mjs --check-links` to check external downloads as
+part of index generation. Malformed link entries and failed checks cause
+the generator to exit with an error. External downloads have no generated
+digest.
+
+In a folder, **Preview** opens text, Markdown, supported raster images and
+PDFs up to 20 MB. Markdown previews support headings and fenced code and
+display other markup as text. On HTTPS or localhost, uPan verifies indexed
+bytes before displaying them and reports changed or missing files.
+**Export manifest** downloads the entire folder listing, including hashes.
+Search and sorting apply to the full folder, with 100 files displayed per
+page.
