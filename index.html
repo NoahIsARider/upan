@@ -65,6 +65,13 @@
     </main>
   </div>
 
+  <dialog id="filePreview" aria-labelledby="previewTitle">
+    <form method="dialog"><button class="btn">Close</button></form>
+    <h2 id="previewTitle"></h2>
+    <p id="previewStatus" role="status"></p>
+    <div id="previewBody"></div>
+  </dialog>
+
   <div class="toast" id="toast" hidden></div>
 
   <script src="assets/app.js"></script>
