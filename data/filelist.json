@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15T08:39:35.821Z",
+  "generatedAt": "2026-12-09T06:48:10.383Z",
   "categories": [
     {
       "id": "software",
@@ -11,15 +11,17 @@
           "path": "files/software/README.txt",
           "relDir": "",
           "name": "README.txt",
-          "size": 153,
-          "modified": "2026-11-15T07:57:34.714Z"
+          "size": 151,
+          "modified": "2026-12-09T06:38:48.179Z",
+          "sha256": "2eb2cda6b6c2910ccd5fe7c09bcab346befa036843dc9c64ff6ecb8e1a52b637"
         },
         {
           "path": "files/software/sample-sub/nested-demo.txt",
           "relDir": "sample-sub",
           "name": "nested-demo.txt",
           "size": 17,
-          "modified": "2026-11-15T08:26:36.020Z"
+          "modified": "2026-12-09T06:38:48.179Z",
+          "sha256": "9db09b9425c8a1c931ab0be7ff00b925e24da44090e4f094b845ea526a6aa89f"
         }
       ]
     },
@@ -33,8 +35,9 @@
           "path": "files/documents/sample.txt",
           "relDir": "",
           "name": "sample.txt",
-          "size": 112,
-          "modified": "2026-11-15T07:57:47.412Z"
+          "size": 110,
+          "modified": "2026-12-09T06:38:48.178Z",
+          "sha256": "1bdaae60b3f2d61e6f393aa4976e712fe0ce5aca802608ca5fbcaf1cd3d9fd15"
         }
       ]
     },
@@ -49,7 +52,8 @@
           "relDir": "",
           "name": "README.txt",
           "size": 393,
-          "modified": "2026-11-15T08:30:17.344Z"
+          "modified": "2026-12-09T06:38:48.178Z",
+          "sha256": "9580cf00ede51658a4489be42286524fea5e637345f6c6f9f77d792c26699ae3"
         },
         {
           "path": "https://github.com/NoahIsARider/upan/releases/download/v1.0.0/upan-demo-pack.zip",

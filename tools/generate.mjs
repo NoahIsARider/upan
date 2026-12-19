@@ -9,7 +9,8 @@
  * Also runs automatically in GitHub Actions before deploy.
  */
 
-import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createReadStream, readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from "node:fs";
 import { join, relative, dirname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -68,9 +69,14 @@ function walk(dir, baseDir) {
 function readExternalLinks(catDir) {
   try {
     const raw = JSON.parse(readFileSync(join(catDir, LINKS_FILE), "utf8"));
-    if (!Array.isArray(raw)) return [];
+    if (!Array.isArray(raw)) throw new Error("expected a JSON array");
     return raw
-      .filter((l) => l && l.name && l.url)
+      .filter((l) => {
+        if (l && typeof l.name === "string" && l.name && validExternal(l.url)) return true;
+        console.warn("Invalid external link in", join(catDir, LINKS_FILE));
+        process.exitCode = 1;
+        return false;
+      })
       .map((l) => ({
         path: l.url, // absolute URL, used directly by the front-end
         relDir: "",
@@ -79,8 +85,21 @@ function readExternalLinks(catDir) {
         modified: l.date || "",
         external: true,
       }));
-  } catch {
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      console.warn(join(catDir, LINKS_FILE), error.message);
+      process.exitCode = 1;
+    }
     return [];
+  }
+}
+
+function validExternal(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password;
+  } catch {
+    return false;
   }
 }
 
@@ -123,6 +142,32 @@ try {
   console.warn('⚠  No "files/" directory found yet — creating an empty one.');
   mkdirSync(FILES_DIR, { recursive: true });
 }
+
+for (const category of categories) {
+  for (const file of category.files) {
+    if (file.external) {
+      if (process.argv.includes("--check-links")) {
+        try {
+          const response = await fetch(file.path, {
+            headers: { Range: "bytes=0-0" },
+            signal: AbortSignal.timeout(10000),
+          });
+          await response.body?.cancel();
+          if (!response.ok) throw new Error("HTTP " + response.status);
+        } catch (error) {
+          console.warn(file.path, error.message);
+          process.exitCode = 1;
+        }
+      }
+      continue;
+    }
+    const hash = createHash("sha256");
+    for await (const chunk of createReadStream(join(ROOT, file.path))) hash.update(chunk);
+    file.sha256 = hash.digest("hex");
+  }
+}
+
+if (process.exitCode) process.exit();
 
 const totalFiles = categories.reduce((n, c) => n + c.files.length, 0);
 const out = {
